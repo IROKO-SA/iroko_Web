@@ -1,0 +1,51 @@
+[
+  {
+    "initials": "01",
+    "name": "Membre de l’équipe 1",
+    "role": "Fonction à confirmer",
+    "bio": "Portrait et présentation à ajouter après confirmation du parcours et des sujets traités.",
+    "placeholder": true
+  },
+  {
+    "initials": "02",
+    "name": "Membre de l’équipe 2",
+    "role": "Fonction à confirmer",
+    "bio": "Portrait et présentation à ajouter après confirmation du parcours et des sujets traités.",
+    "placeholder": true
+  },
+  {
+    "initials": "03",
+    "name": "Membre de l’équipe 3",
+    "role": "Fonction à confirmer",
+    "bio": "Portrait et présentation à ajouter après confirmation du parcours et des sujets traités.",
+    "placeholder": true
+  },
+  {
+    "initials": "04",
+    "name": "Membre de l’équipe 4",
+    "role": "Fonction à confirmer",
+    "bio": "Portrait et présentation à ajouter après confirmation du parcours et des sujets traités.",
+    "placeholder": true
+  },
+  {
+    "initials": "05",
+    "name": "Membre de l’équipe 5",
+    "role": "Fonction à confirmer",
+    "bio": "Portrait et présentation à ajouter après confirmation du parcours et des sujets traités.",
+    "placeholder": true
+  },
+  {
+    "initials": "06",
+    "name": "Membre de l’équipe 6",
+    "role": "Fonction à confirmer",
+    "bio": "Portrait et présentation à ajouter après confirmation du parcours et des sujets traités.",
+    "placeholder": true
+  },
+  {
+    "initials": "07",
+    "name": "Membre de l’équipe 7",
+    "role": "Fonction à confirmer",
+    "bio": "Portrait et présentation à ajouter après confirmation du parcours et des sujets traités.",
+    "placeholder": true
+  }
+]

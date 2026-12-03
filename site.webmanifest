@@ -1,0 +1,12 @@
+{
+  "name": "IROKO | Le numérique au service de vos ambitions",
+  "short_name": "IROKO",
+  "lang": "fr-FR",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#081b4b",
+  "icons": [
+    { "src": "/Images/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
