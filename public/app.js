@@ -1,3 +1,5 @@
+import { siteConfig } from "/site-config.js";
+
 const categories = ["Toutes", "Application", "Site web", "Architecture", "Consulting"];
 const icons = {
   Application: "#icon-code",
@@ -25,26 +27,43 @@ const dialogContent = document.querySelector("#dialog-content");
 const dialogClose = projectDialog.querySelector(".dialog-close");
 const form = document.querySelector("#contact-form");
 const feedback = document.querySelector("#form-feedback");
+const backToTop = document.querySelector(".back-to-top");
 const pageSize = 6;
-const contactEmail = "irokongo@gmail.com";
+const contactEmail = siteConfig.contactEmail;
+const FORM_ENDPOINT = "/";
 let teamMembers = [];
+let teamOverrides = {};
 let projects = [];
 let activeCategory = "Toutes";
 let visibleCount = pageSize;
 
+backToTop?.addEventListener("click", (event) => {
+  event.preventDefault();
+  window.scrollTo({
+    top: 0,
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+  });
+});
+
 function renderTeam() {
-  teamGrid.innerHTML = teamMembers.map((member) => `
-    <article class="team-card reveal">
-      <div class="team-portrait" aria-label="Portrait de ${safeText(member.name)} à ajouter">
-        <span class="team-avatar" aria-hidden="true">${safeText(member.initials)}</span>
-        <span class="portrait-label">Portrait à remplacer</span>
-      </div>
-      <div class="team-copy">
-        <h3>${safeText(member.name)}</h3>
-        <span class="team-role">${safeText(member.role)}</span>
-        <p>${safeText(member.bio)}</p>
-      </div>
-    </article>`).join("");
+  teamGrid.innerHTML = teamMembers.map((member) => {
+    const override = teamOverrides[member.name] || {};
+    const name = override.name || member.name;
+    const portrait = override.photo
+      ? `<img src="${safeText(override.photo)}" alt="Portrait de ${safeText(name)}" loading="lazy">`
+      : `<span class="team-avatar" aria-hidden="true">${safeText(member.initials)}</span><span class="portrait-label">Portrait à remplacer</span>`;
+    return `
+      <article class="team-card reveal">
+        <div class="team-portrait${override.photo ? " has-photo" : ""}"${override.photo ? ` data-photo-position="${safeText(override.photoPosition || "portrait-center")}"` : ` aria-label="Portrait de ${safeText(name)} à ajouter"`}>
+          ${portrait}
+        </div>
+        <div class="team-copy">
+          <h3>${safeText(name)}</h3>
+          <span class="team-role">${safeText(member.role)}</span>
+          <p>${safeText(override.bio || member.bio)}</p>
+        </div>
+      </article>`;
+  }).join("");
   observeReveals(teamGrid.querySelectorAll(".reveal"));
 }
 
@@ -68,7 +87,7 @@ function renderProjects() {
   projectsGrid.innerHTML = displayedProjects.length
     ? displayedProjects.map((project) => `
       <article class="project-card reveal">
-        <div class="project-image" data-visual="${safeText(project.visual)}" style="--project-tint: ${safeText(project.tint)}" aria-label="Illustration de démonstration pour ${safeText(project.title)}">
+        <div class="project-image" data-visual="${safeText(project.visual)}" aria-label="Illustration de démonstration pour ${safeText(project.title)}">
           <span class="project-preview" aria-hidden="true"></span>
           <span class="project-image-label">Visuel à remplacer</span>
         </div>
@@ -115,8 +134,7 @@ function observeReveals(elements) {
       }
     });
   }, { threshold: 0.1 });
-  elements.forEach((element, index) => {
-    element.style.transitionDelay = `${Math.min(index, 3) * 55}ms`;
+  elements.forEach((element) => {
     observer.observe(element);
   });
 }
@@ -163,7 +181,8 @@ function validateField(field) {
   const errorElement = document.querySelector(`#${field.name}-error`);
   let message = "";
 
-  if (!field.value.trim()) message = "Ce champ est obligatoire.";
+  if (field.type === "checkbox" && !field.checked) message = "Votre consentement est nécessaire pour envoyer le formulaire.";
+  else if (field.required && !field.value.trim()) message = "Ce champ est obligatoire.";
   else if (field.type === "email" && !field.validity.valid) message = "Saisissez une adresse e-mail valide.";
   else if (field.minLength > 0 && field.value.trim().length < field.minLength) message = `Saisissez au moins ${field.minLength} caractères.`;
 
@@ -178,12 +197,13 @@ async function initialize() {
   observeReveals(document.querySelectorAll(".reveal"));
   renderFilters();
 
-  const [teamResponse, projectsResponse] = await Promise.all([
+  const [teamResponse, overridesResponse, projectsResponse] = await Promise.all([
     fetch("/data/team.json"),
+    fetch("/data/team-overrides.json"),
     fetch("/data/projects.json"),
   ]);
-  if (!teamResponse.ok || !projectsResponse.ok) throw new Error("Impossible de charger les fichiers de données.");
-  [teamMembers, projects] = await Promise.all([teamResponse.json(), projectsResponse.json()]);
+  if (!teamResponse.ok || !overridesResponse.ok || !projectsResponse.ok) throw new Error("Impossible de charger les fichiers de données.");
+  [teamMembers, teamOverrides, projects] = await Promise.all([teamResponse.json(), overridesResponse.json(), projectsResponse.json()]);
   renderTeam();
   renderProjects();
 }
@@ -227,19 +247,50 @@ form.querySelectorAll("input, textarea").forEach((field) => {
     feedback.textContent = "";
   });
 });
-form.addEventListener("submit", (event) => {
+form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const fields = [...form.querySelectorAll("input, textarea")];
+  const fields = [...form.querySelectorAll("input:not([type=hidden]):not([name=bot-field]), textarea")];
   const isValid = fields.map(validateField).every(Boolean);
   if (!isValid) {
     fields.find((field) => field.getAttribute("aria-invalid") === "true")?.focus();
     feedback.textContent = "Vérifiez les champs signalés pour poursuivre.";
     return;
   }
-  const subject = encodeURIComponent(`Demande de contact de ${form.elements.name.value.trim()}`);
-  const body = encodeURIComponent(`${form.elements.message.value.trim()}\n\nRéponse à : ${form.elements.email.value.trim()}`);
-  const mailto = `mailto:${contactEmail}?subject=${subject}&body=${body}`;
-  feedback.innerHTML = `Votre message est prêt. <a href="${mailto}">Ouvrir votre messagerie pour l’envoyer à ${contactEmail}</a>.`;
+  const submitButton = form.querySelector("[type=submit]");
+  submitButton.disabled = true;
+  feedback.dataset.state = "loading";
+  feedback.textContent = "Envoi de votre message…";
+  const formData = new FormData(form);
+  const payload = new URLSearchParams(formData);
+  const gmailUrl = new URL("https://mail.google.com/mail/");
+  gmailUrl.searchParams.set("view", "cm");
+  gmailUrl.searchParams.set("fs", "1");
+  gmailUrl.searchParams.set("to", contactEmail);
+  gmailUrl.searchParams.set("su", `Demande de contact de ${formData.get("name")}`);
+  gmailUrl.searchParams.set("body", `${formData.get("message")}\n\nRéponse à : ${formData.get("email")}`);
+
+  try {
+    const response = await fetch(FORM_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: payload.toString(),
+    });
+    if (!response.ok) throw new Error(`Contact form returned ${response.status}`);
+    const localTest = response.headers.get("X-Local-Form-Test") === "true";
+    form.reset();
+    fields.forEach((field) => field.removeAttribute("aria-invalid"));
+    form.querySelectorAll(".field-error").forEach((error) => { error.textContent = ""; });
+    feedback.dataset.state = "success";
+    feedback.textContent = localTest
+      ? "Test local réussi. Les messages réels seront reçus après déploiement sur Netlify et activation des notifications du formulaire."
+      : "Merci, votre message a bien été envoyé. Nous vous répondrons dès que possible.";
+  } catch (error) {
+    console.error(error);
+    feedback.dataset.state = "error";
+    feedback.innerHTML = `L’envoi a échoué. <a href="${safeText(gmailUrl.href)}" target="_blank" rel="noopener noreferrer">Ouvrir Gmail avec le message prérempli</a> ou écrire à <a href="mailto:${encodeURIComponent(contactEmail)}">${safeText(contactEmail)}</a>.`;
+  } finally {
+    submitButton.disabled = false;
+  }
 });
 
 initialize().catch((error) => {

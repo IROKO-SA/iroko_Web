@@ -5,29 +5,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#081b4b">
     <meta name="description" content="IROKO conçoit des applications, des sites web et des architectures numériques au service de vos ambitions.">
+    <link rel="canonical" href="https://iroko.example/">
+    <meta property="og:url" content="https://iroko.example/">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="fr_FR">
     <meta property="og:title" content="IROKO — Le numérique au service de vos ambitions">
     <meta property="og:description" content="Vos idées, vos besoins, notre priorité. Applications, sites web, architecture informatique et consulting.">
-    <meta property="og:image" content="/Images/og-iroko.jpg">
+    <meta property="og:image" content="https://iroko.example/Images/og-iroko.jpg">
     <meta property="og:image:alt" content="IROKO, le numérique au service de vos ambitions">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="IROKO — Le numérique au service de vos ambitions">
+    <meta name="twitter:description" content="Vos idées, vos besoins, notre priorité. Applications, sites web, architecture informatique et consulting.">
+    <meta name="twitter:image" content="https://iroko.example/Images/og-iroko.jpg">
     <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "IROKO",
-        "description": "IROKO conçoit des applications, des sites web et des architectures numériques au service de vos ambitions.",
-        "url": "https://iroko.example/",
-        "logo": "https://iroko.example/Images/logo1.png"
-      }
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "IROKO",
+  "description": "IROKO conçoit des applications, des sites web et des architectures numériques au service de vos ambitions.",
+  "url": "https://iroko.example/",
+  "logo": "https://iroko.example/Images/logo1.png"
+}
     </script>
     <link rel="icon" href="/Images/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="/Images/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preload" href="/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/styles.css">
     <title>IROKO — Le numérique au service de vos ambitions</title>
   </head>
@@ -145,9 +148,13 @@
       <section class="section contact-section" id="contact" aria-labelledby="contact-title">
         <div class="container contact-layout">
           <div class="contact-copy reveal"><p class="eyebrow">À votre écoute <span class="eyebrow-mark" aria-hidden="true"></span></p><h2 id="contact-title">Racontez-nous<br><span>votre idée.</span></h2><p>Un projet en tête, une question, ou juste envie de faire connaissance ? Écrivez-nous.</p><div class="contact-detail"><span class="contact-detail-icon"><svg class="icon" aria-hidden="true"><use href="#icon-spark"></use></svg></span><div><span class="contact-label">E-mail</span><a class="contact-value contact-email" href="mailto:irokongo@gmail.com">irokongo@gmail.com</a></div></div><div class="contact-detail"><span class="contact-detail-icon"><svg class="icon" aria-hidden="true"><use href="#icon-globe"></use></svg></span><div><span class="contact-label">Disponibilité</span><span class="contact-value">France · à confirmer</span></div></div></div>
-          <form class="contact-form reveal" id="contact-form" novalidate>
+          <form class="contact-form reveal" id="contact-form" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+            <input type="hidden" name="form-name" value="contact">
+            <label class="honeypot" aria-hidden="true" tabindex="-1">Ne pas remplir<input name="bot-field" tabindex="-1" autocomplete="off"></label>
             <div class="form-row"><label class="form-field">Votre nom<span aria-hidden="true">*</span><input name="name" autocomplete="name" required minlength="2" aria-describedby="name-error" placeholder="Camille Martin"><span class="field-error" id="name-error"></span></label><label class="form-field">Votre e-mail<span aria-hidden="true">*</span><input type="email" name="email" autocomplete="email" required aria-describedby="email-error" placeholder="camille@exemple.fr"><span class="field-error" id="email-error"></span></label></div>
             <label class="form-field">Votre message<span aria-hidden="true">*</span><textarea name="message" required minlength="12" rows="5" aria-describedby="message-error" placeholder="Parlez-nous de votre projet…"></textarea><span class="field-error" id="message-error"></span></label>
+            <div class="consent-field"><input type="checkbox" id="consent" name="consent" required aria-describedby="consent-error"><div><label for="consent">J’accepte que mes données soient utilisées pour répondre à ma demande.<span class="required-mark" aria-hidden="true"> *</span></label> <a href="/politique-confidentialite.html">Politique de confidentialité</a>.</div></div>
+            <span class="field-error consent-error" id="consent-error"></span>
             <div class="form-submit-row"><button class="button button-primary" type="submit">Envoyer le message <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg></button><span class="form-required">* Champs obligatoires</span></div>
             <p class="form-feedback" id="form-feedback" role="status" aria-live="polite"></p>
           </form>
@@ -156,8 +163,8 @@
     </main>
 
     <footer class="site-footer">
-      <div class="container footer-main"><a class="brand footer-brand" href="#accueil" aria-label="IROKO, retour à l’accueil"><img src="/Images/logo1.png" width="2172" height="724" alt="IROKO"></a><p>Le numérique au service<br>de vos ambitions.</p><nav aria-label="Liens de pied de page"><a href="#approche">À propos</a><a href="#services">Services</a><a href="#realisations">Réalisations</a><a href="#contact">Contact</a></nav><div class="footer-social"><span>Restons en lien</span><div><a href="#contact" aria-label="LinkedIn, lien à renseigner"><svg class="icon" aria-hidden="true"><use href="#icon-linkedin"></use></svg></a><a href="#contact" aria-label="Facebook, lien à renseigner"><svg class="icon" aria-hidden="true"><use href="#icon-facebook"></use></svg></a><a href="#contact" aria-label="X, lien à renseigner"><svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg></a></div></div></div>
-      <div class="container footer-bottom"><span>© <span id="current-year"></span> IROKO</span><span class="footer-legal">Votre partenaire numérique</span><a href="#accueil">Retour en haut <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg></a></div>
+      <div class="container footer-main"><a class="brand footer-brand" href="#accueil" aria-label="IROKO, retour à l’accueil"><img src="/Images/logo1.png" width="2172" height="724" alt="IROKO"></a><p>Le numérique au service<br>de vos ambitions.</p><nav aria-label="Liens de pied de page"><a href="#approche">À propos</a><a href="#services">Services</a><a href="#realisations">Réalisations</a><a href="#contact">Contact</a><a href="/mentions-legales.html">Mentions légales</a><a href="/legal-notice.html" lang="en" hreflang="en">Legal notice (English)</a><a href="/politique-confidentialite.html">Confidentialité</a><a href="/privacy-policy.html" lang="en" hreflang="en">Privacy policy (English)</a></nav><div class="footer-social"><span>Restons en lien</span><div><a href="#contact" aria-label="LinkedIn, lien à renseigner"><svg class="icon" aria-hidden="true"><use href="#icon-linkedin"></use></svg></a><a href="#contact" aria-label="Facebook, lien à renseigner"><svg class="icon" aria-hidden="true"><use href="#icon-facebook"></use></svg></a><a href="#contact" aria-label="X, lien à renseigner"><svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg></a></div></div></div>
+      <div class="container footer-bottom"><span>© <span id="current-year"></span> IROKO</span><span class="footer-legal">Votre partenaire numérique</span><a class="back-to-top" href="#accueil">Retour en haut <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg></a></div>
     </footer>
 
     <dialog class="project-dialog" id="project-dialog" aria-labelledby="dialog-title"><div class="dialog-inner"><button class="dialog-close" type="button" aria-label="Fermer la fenêtre"><svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg></button><div class="dialog-content" id="dialog-content"></div></div></dialog>

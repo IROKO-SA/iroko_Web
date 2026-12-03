@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "node server.mjs",
-    "check": "node --check app.js && node --check server.mjs && node scripts/check-data.mjs"
+    "check": "node scripts/check.mjs",
+    "check:launch": "node scripts/check-launch.mjs",
+    "set-domain": "node scripts/set-domain.mjs",
+    "sync-members": "node scripts/sync-members.mjs"
   }
 }

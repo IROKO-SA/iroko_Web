@@ -1,0 +1,20 @@
+{
+  "Membre de l’équipe 1": {
+    "name": "David HERI BARACK",
+    "photo": "/Images/Membres/David%20HERI%20BARACK.jpeg",
+    "bio": "Présentation à ajouter après confirmation de son parcours et de ses sujets traités.",
+    "photoPosition": "portrait-high"
+  },
+  "Membre de l’équipe 2": {
+    "name": "Gheaven NYANGUILE PONGO",
+    "photo": "/Images/Membres/Gheaven%20NYANGUILE%20PONGO.jpeg",
+    "bio": "Présentation à ajouter après confirmation de son parcours et de ses sujets traités.",
+    "photoPosition": "portrait-top"
+  },
+  "Membre de l’équipe 3": {
+    "name": "Roland KALALA KALALA",
+    "photo": "/Images/Membres/Roland%20KALALA%20KALALA.jpeg",
+    "bio": "Présentation à ajouter après confirmation de son parcours et de ses sujets traités.",
+    "photoPosition": "portrait-center"
+  }
+}

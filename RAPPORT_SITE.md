@@ -1,154 +1,70 @@
-# Rapport du site vitrine IROKO
+# Rapport de préparation à la mise en ligne · IROKO
 
-**Date du rapport :** 3 décembre 2026  
-**État :** site fonctionnel en local ; préparation de contenus et configuration de domaine encore nécessaires avant publication.
+**Mise à jour :** 3 décembre 2026  
+**État :** site statique prêt techniquement pour Netlify, mais publication bloquée volontairement tant que le domaine et les informations juridiques restent provisoires.
 
-## 1. Résumé
+## Synthèse
 
-IROKO est une page vitrine responsive en français, réalisée en HTML, CSS et JavaScript natifs. Elle présente les services, la méthode de travail, l’équipe, des exemples de réalisations et un formulaire de contact. Le site se lance localement avec `npm run dev`, sans installation de dépendances. Les sections équipe et réalisations sont alimentées par des fichiers JSON pour être modifiées sans réécrire leurs composants.
+Le site reste en HTML, CSS et JavaScript natifs, sans dépendance de build. Le contenu publiable est regroupé dans `public/`; Netlify doit publier ce dossier directement. Les origins d’images fournies n’ont pas été retouchées. L’adresse de contact configurée est `irokongo@gmail.com`.
 
-Adresse de contact intégrée : [irokongo@gmail.com](mailto:irokongo@gmail.com). Le formulaire valide les champs et prépare un courriel dans l’application de messagerie de l’utilisateur ; il n’envoie pas lui-même les données à un serveur.
+Les principales fonctions incluent la page d’accueil responsive, services, méthode, équipe, réalisations filtrables, détails de projet, menu mobile accessible, formulaire Netlify, pages juridiques FR/EN, page 404, SEO, WOFF2 locaux et headers de sécurité. Le hero a une entrée animée et des anneaux circuit lents ; les textes et portraits de l’équipe ont des transitions discrètes. Le mouvement réduit est respecté.
 
-## 2. Structure du projet
+## Fichiers et organisation
 
-- `index.html` : contenu sémantique de la page, navigation, formulaire, métadonnées sociales et données structurées `Organization`.
-- `styles.css` : design tokens, composants, états interactifs et règles responsive mobile-first.
-- `app.js` : affichage de l’équipe et du portfolio, filtres, recherche, bouton de pagination, dialogue de projet, menu mobile et validation du formulaire.
-- `data/team.json` : sept fiches de membres provisoires.
-- `data/projects.json` : huit exemples de réalisations fictifs couvrant quatre catégories.
-- `Images/` : images d’origine et dérivés pour les icônes de navigateur et le partage social.
-- `scripts/generate-assets.ps1` : génération locale des dérivés graphiques sous Windows avec .NET.
-- `scripts/check-data.mjs` : vérification des données d’équipe et de réalisations.
-- `server.mjs` : petit serveur local sans dépendance de développement.
-- `site.webmanifest`, `robots.txt`, `sitemap.xml` : métadonnées destinées au navigateur et aux moteurs de recherche.
-- `README.md` : instructions synthétiques de démarrage et d’édition.
+- `public/index.html`, `styles.css`, `app.js` : page principale et composants.
+- `public/data/team.json`, `projects.json` : contenus provisoires d’origine, déplacés à l’identique.
+- `public/data/team-overrides.json` : association des photos et noms aux fiches provisoires sans modifier `team.json`.
+- `public/Images/` : logos, arbre et dérivés inchangés, plus le portrait fourni de David.
+- `public/fonts/` : DM Sans latin et latin-étendu WOFF2, licence SIL OFL.
+- `public/mentions-legales.html`, `legal-notice.html`, `politique-confidentialite.html`, `privacy-policy.html` : modèles bilingues à compléter et faire valider.
+- `public/404.html`, `_headers`, `footer-year.js`, `robots.txt`, `sitemap.xml`, `site.webmanifest`, `site-config.js`.
+- `scripts/set-domain.mjs`, `sync-members.mjs`, `check.mjs`, `check-launch.mjs`, `check-data.mjs` : génération et validations.
+- `server.mjs` : serveur local uniquement ; `netlify.toml` configure le dossier publié `public` sans build.
+- `site.config.json` : source de `siteUrl`, `siteName`, `contactEmail` et `defaultLang`.
 
-## 3. Design et fonctionnalités
+## Image et équipe
 
-La palette est centralisée au début de `styles.css` : bleu nuit `#081B4B`, vert `#22A447`, vert clair `#E8F7EF`, gris clair `#F5F7FA`, acier et accents dorés. DM Sans est chargé depuis Google Fonts avec des polices système en repli.
+Les six assets présents avant déplacement (`logo1.png`, `logo2.png`, `Arbre iroko.jpeg`, favicon, Apple touch icon et OG) ont été comparés par hash Git avant/après ; leur contenu est identique. Les portraits de David (960 × 1280), Gheaven (720 × 1080) et Roland (584 × 1280) sont associés aux trois premières fiches par leurs noms de fichier dans `team-overrides.json`, sans modifier `team.json`. Les cadres équipe sont carrés, et le cadrage vertical est ajusté par membre pour garder le sujet centré et éviter que l’image empiète sur le texte. `npm run sync-members` repère et associe les prochaines photos du dossier aux fiches provisoires libres ; `npm run check` signale celles qui ne sont pas encore synchronisées. Les bios et rôles restent à confirmer. Les quatre autres fiches sont encore provisoires.
 
-Le site comprend :
+L’arbre a un ratio de cadre 16:9 sur bureau/tablette et un recadrage carré réduit sur téléphone. Il n’est plus étiré. Les projets fictifs et leurs illustrations sont conservés sans modification.
 
-- Un en-tête sticky, une navigation desktop et un menu latéral mobile qui glisse depuis la gauche, avec panneau blanc opaque, `aria-expanded`, fermeture avec Échap et retour du focus au bouton.
-- Un hero avec les deux slogans, les appels à l’action et l’image de l’arbre.
-- Quatre cartes de services et quatre étapes de méthode.
-- Une équipe de sept fiches, dans une grille qui se réorganise selon la largeur.
-- Un portfolio filtrable et recherchable. Six projets s’affichent initialement ; « Voir plus » donne accès aux suivants. Chaque carte ouvre un dialogue de détail.
-- Un bandeau d’appel à l’action, un contact et un footer avec l’année courante.
-- Une validation accessible du formulaire, avec erreurs associées aux champs et préparation d’un lien `mailto:`.
-- Le respect de `prefers-reduced-motion`, des états focus visibles, des descriptions d’images, une navigation clavier et des cibles tactiles vérifiées à 44 px.
+## Formulaire
 
-## 4. Images fournies
+Le formulaire HTML est détectable par Netlify (`name=contact`, POST, `data-netlify`, honeypot, `form-name`, consentement requis). Le JavaScript envoie les champs en `application/x-www-form-urlencoded` vers la constante `FORM_ENDPOINT` (`/`), désactive le bouton durant l’envoi et annonce les états en `aria-live`. En échec réseau, un lien ouvre Gmail avec destinataire, sujet et message préremplis, avec un lien e-mail secondaire.
 
-Les trois originaux fournis dans `Images/` ont été conservés sans modification :
+Le serveur local répond 200 et ajoute `X-Local-Form-Test: true` pour un essai d’interface ; il n’envoie ni ne conserve un vrai message. Sur Netlify, le formulaire sera stocké par Netlify Forms. **La détection du formulaire et les notifications e-mail doivent encore être activées dans l’interface Netlify après le premier déploiement.**
 
-- `logo1.png` : 2172 × 724 px, PNG avec transparence, version couleur.
-- `logo2.png` : 2172 × 724 px, PNG avec transparence, seconde variante du logo.
-- `Arbre iroko.jpeg` : 1280 × 720 px, JPEG sans canal alpha, fond blanc.
+## Sécurité, SEO et accessibilité
 
-L’arbre est utilisé dans le hero. Sur mobile, il est affiché dans un cadre carré recadré (`object-fit: cover`) et réduit pour éviter son étirement visuel. Les dérivés générés sont `favicon.ico` (64 × 64), `apple-touch-icon.png` (180 × 180) et `og-iroko.jpg` (1200 × 630). Le script de génération ne remplace aucun des trois originaux.
+`netlify.toml` et `public/_headers` définissent CSP sans domaines tiers, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy` et règles de cache. Le chargement de DM Sans est local : aucun appel Google Fonts. Le contrôle navigateur n’a constaté aucune requête réseau externe au chargement ; l’ouverture de Gmail n’arrive qu’après interaction volontaire sur le lien de secours.
 
-Aucune maquette distincte, photo de membre ou capture de projet n’était présente dans le workspace lors de la réalisation.
+Chaque page principale et légale a sa langue, un seul H1, canonical, Open Graph et Twitter ; les pages FR/EN sont liées par `hreflang`. Le sitemap contient la page d’accueil et les quatre pages légales. Le domaine reste centralisé dans `site.config.json` et est propagé par `npm run set-domain -- https://mon-domaine.tld` (script testé sur domaine temporaire, puis configuration restaurée). Les contrastes de texte utilisés sont vérifiés par `npm run check`; acier secondaire assombri et focus clavier visibles ont été ajustés.
 
-## 5. Contenus à renseigner avant le lancement public
+## Résultats de validation
 
-Les contenus ci-dessous sont intentionnellement provisoires ; aucun nom, client ou résultat n’a été inventé comme donnée réelle.
+- `npm run check` : réussi ; syntaxe des modules, cinq pages, ressources locales, balises et JSON-LD, sitemap, Netlify Forms, CSP, assets WOFF2, override portrait, footers bilingues et paires texte/fond testées.
+- `npm run check:launch` : échec attendu avec cinq blocages ; le script retourne un code non nul tant que `iroko.example` et les placeholders légaux sont présents.
+- Avertissements de lancement : `team.json`, `projects.json` et liens sociaux restent non bloquants.
+- Le POST local du formulaire répond HTTP 200 avec marqueur de test.
+- Le navigateur confirme le portrait de David, le ratio d’arbre desktop/mobile, le secours Gmail prérempli, les quatre pages légales bilingues, les 4 liens légaux dans chaque footer et zéro ressource tierce. Aucun débordement horizontal constaté sur les largeurs contrôlées de 360 à 1440 px.
+- Les trois icônes sociales sont définies et visibles sur chacune des quatre pages légales. « Retour en haut » a été testé depuis le bas de la page et ramène à `scrollY = 0`.
+- Route locale inconnue configurée pour renvoyer le HTML `public/404.html` avec HTTP 404.
+- Le compte Git de ce dépôt est épinglé à `devbrck-create`; l’accès à `origin` est confirmé.
+- L’URL GitHub Pages standard `https://iroko-sa.github.io/iroko_Web/` répond « Site not found » ; aucun workflow Pages n’existe. Le dépôt est sur GitHub, mais GitHub Pages n’est pas publié à cette URL.
 
-- **Équipe :** remplacer les sept noms génériques, rôles à confirmer, bios et monogrammes par les informations validées. Ajouter les portraits autorisés lorsque disponibles.
-- **Portfolio :** remplacer les huit projets fictifs, les noms de clients, descriptions, technologies et détails de contexte/solution/résultat par des réalisations autorisées. Remplacer les visuels illustratifs par des captures optimisées.
-- **Coordonnées :** l’adresse `irokongo@gmail.com` est intégrée. Aucun numéro de téléphone ni lien social réel n’a été fourni ; les réseaux du footer restent des liens placeholders.
-- **Domaine :** remplacer toutes les occurrences de `iroko.example` dans `index.html`, `robots.txt` et `sitemap.xml` par le domaine public définitif.
-- **Métadonnées :** contrôler le titre, la description, l’image Open Graph et le logo après le choix du domaine. Une URL canonique peut aussi être ajoutée dans `index.html` une fois l’URL de production connue.
-- **Formulaire :** aujourd’hui, le bouton prépare un message dans le logiciel de messagerie du visiteur. Pour réceptionner un formulaire sans application e-mail locale, connecter un service de formulaire ou un endpoint backend, puis tester sa politique de confidentialité et ses protections anti-abus.
-- **Typographie :** DM Sans est chargé depuis Google Fonts ; prévoir une police locale ou vérifier les obligations et performances réseau si le site doit fonctionner sans requête tierce.
-
-## 6. Vérifications réalisées
-
-- `npm run check` : réussi. Syntaxe de `app.js` et `server.mjs`, cohérence des données, sept fiches équipe, huit réalisations et identifiants de projet uniques vérifiés.
-- Diagnostics éditeur/Pylance : aucun problème signalé dans les fichiers contrôlés.
-- Navigation du site ouverte dans un navigateur local ; images du hero et logos chargés.
-- Largeurs contrôlées : 360, 390, 480, 768, 1024 et 1440 px. Aucun débordement horizontal constaté.
-- Menu mobile : panneau opaque, entrée depuis la gauche, fermeture par Échap, focus rendu au bouton.
-- Portfolio : filtres, recherche, affichage de la suite et dialogue de détails exercés.
-- Formulaire : erreurs de champs vides, validation et préparation du message vérifiées.
-- Routes HTTP vérifiées localement : page, JSON, favicon, icône Apple, Open Graph, `robots.txt` et sitemap répondent ; une ressource absente retourne 404.
-- L’aperçu Open Graph et l’icône Apple ont été examinés visuellement.
-
-**Lighthouse :** aucun score n’est indiqué. Lighthouse/Chrome n’était pas disponible dans l’environnement de validation, donc les seuils de performance, accessibilité, bonnes pratiques et SEO ne sont pas certifiés. Après mise en ligne, lancer Lighthouse en mode mobile et corriger les alertes observées. Vérifier également les contrastes réels avec un outil WCAG et effectuer une passe clavier/lecteur d’écran avant diffusion.
-
-## 7. Mise en ligne recommandée : Netlify (site statique)
-
-Le site ne nécessite ni compilation ni serveur applicatif en production. Une plateforme d’hébergement statique convient ; Netlify est utilisé ici comme procédure concrète. Les alternatives sont Cloudflare Pages ou un hébergement web statique classique, avec le même principe : publier le contenu du dépôt à sa racine.
-
-### 7.1 Préparer les contenus et le domaine
-
-1. Remplacer les placeholders d’équipe et de projets dans `data/team.json` et `data/projects.json`.
-2. Vérifier les liens de réseaux, les coordonnées et le comportement attendu du formulaire. Si l’envoi doit être direct, connecter et tester le service de réception avant publication.
-3. Choisir le domaine public, par exemple `www.votre-domaine.fr`, puis remplacer `https://iroko.example/` et `https://iroko.example/Images/logo1.png` dans le JSON-LD d’`index.html`.
-4. Remplacer `https://iroko.example/sitemap.xml` dans `robots.txt` et l’URL dans `sitemap.xml`.
-5. Recréer les dérivés si les assets de marque changent : dans PowerShell, exécuter `./scripts/generate-assets.ps1` depuis la racine du projet.
-6. Lancer `npm run check`, puis prévisualiser le site localement avec `npm run dev` et contrôler les vues téléphone, tablette et bureau.
-
-### 7.2 Publier le site sur Netlify
-
-**Option A : déploiement depuis Git (recommandé pour les mises à jour)**
-
-1. Créer un dépôt Git distant privé ou public et y pousser le projet, après avoir vérifié que les données et visuels provisoires ne doivent pas rester publics.
-2. Dans Netlify, choisir **Add new site** puis **Import an existing project** et connecter le fournisseur Git.
-3. Sélectionner le dépôt et configurer le projet à sa racine :
-   - commande de build : laisser vide ;
-   - répertoire de publication : `.` (la racine contenant `index.html`) ;
-   - répertoire de base : racine du dépôt.
-4. Lancer le déploiement. Netlify sert directement HTML, CSS, JS, JSON et images ; `npm run dev` et `server.mjs` ne sont pas utilisés en production.
-5. À chaque modification poussée sur la branche configurée, Netlify reconstruit/publie automatiquement les fichiers statiques.
-
-**Option B : dépôt manuel**
-
-1. Ouvrir Netlify Drop et déposer le contenu du site destiné à la publication, en s’assurant que `index.html` est à la racine du dossier envoyé.
-2. Attendre la fin du déploiement et ouvrir l’URL `*.netlify.app` fournie.
-3. Ce mode est adapté à une première mise en ligne ponctuelle ; les mises à jour sont manuelles. Pour publier régulièrement, préférer l’intégration Git ci-dessus.
-
-### 7.3 Configurer le domaine et vérifier la production
-
-1. Dans les réglages du site Netlify, ajouter le domaine personnalisé et suivre les instructions DNS proposées par Netlify chez le fournisseur du domaine. Ne pas recopier des valeurs DNS génériques : utiliser les valeurs affichées pour ce site.
-2. Choisir le domaine principal (`www` ou domaine nu), configurer la redirection de l’autre variante si souhaitée et attendre la propagation DNS ainsi que l’activation HTTPS automatique.
-3. Vérifier l’URL publique en HTTPS : page d’accueil, logo, arbre, JSON d’équipe/projets, favicon, image Open Graph, navigation, filtres, dialogue et formulaire.
-4. Contrôler `https://votre-domaine/robots.txt` et `https://votre-domaine/sitemap.xml`. Ils doivent nommer le vrai domaine et le sitemap doit être accessible.
-5. Partager l’URL Open Graph avec un inspecteur de carte sociale pour contrôler l’image et le titre. Soumettre ensuite le sitemap dans les outils pour webmasters utilisés par l’entreprise.
-6. Lancer Lighthouse mobile sur l’URL de production. Conserver les rapports, traiter les problèmes majeurs puis revérifier après chaque correction.
-
-### Alternative : Cloudflare Pages
-
-Importer le même dépôt dans Cloudflare Pages, utiliser la racine du projet comme répertoire et ne définir aucune commande de build. Le répertoire publié est la racine contenant `index.html`. Configurer ensuite le domaine dans Pages et appliquer les vérifications HTTPS, sitemap, liens et formulaire de la section précédente.
-
-### À ne pas faire
-
-Ne pas déployer le site en demandant à Netlify ou Pages d’exécuter `npm run dev` comme commande de production : ce script démarre le serveur de développement local. Pour cette version sans backend, les fichiers statiques sont publiés directement. Un endpoint de formulaire nécessiterait une fonction serverless ou un service dédié.
-
-## 8. Lancement local et commande de contrôle
-
-Prérequis : Node.js 20 ou plus récent.
+**Lighthouse : non mesuré.** Chrome/Lighthouse CLI n’était pas disponible dans l’environnement local. Après déploiement, ouvrir Chrome DevTools → Lighthouse → Mobile → Performance, Accessibility, Best Practices et SEO → Generate report. En CLI, après installation globale de Lighthouse et Chrome disponible :
 
 ```powershell
-npm run dev
+lighthouse https://votre-domaine.tld --form-factor=mobile --only-categories=performance,accessibility,best-practices,seo --output=html --output-path=./lighthouse-mobile.html --chrome-flags="--headless=new"
 ```
 
-Ouvrir `http://localhost:4173`. Pour changer le port sous PowerShell :
+## Bloquants et éléments à fournir
 
-```powershell
-$env:PORT=5173; npm run dev
-```
+1. Domaine HTTPS définitif, puis exécuter `npm run set-domain -- https://mon-domaine.tld`.
+2. Informations société : `[[RAISON_SOCIALE]]`, `[[FORME_JURIDIQUE]]`, `[[ADRESSE]]`, `[[RCCM]]`, `[[ID_NAT]]`, `[[NIF]]`, `[[CAPITAL_SOCIAL]]`, `[[RESPONSABLE_PUBLICATION]]`, `[[DROIT_APPLICABLE]]`, `[[JURIDICTION_COMPETENTE]]`.
+3. Confidentialité : `[[DUREE_CONSERVATION]]`, `[[AUTORITE_PROTECTION_DONNEES]]`; faire relire les deux modèles juridiques par un juriste.
+4. L’adresse de contact `irokongo@gmail.com` est confirmée ; configurer Netlify Forms pour notifier cette adresse après activation.
+5. Activer Forms et la notification e-mail dans l’interface Netlify après le premier déploiement ; soumettre un formulaire de test.
+6. Remplacer rôles/bios provisoires, projets fictifs et liens sociaux avant communication publique.
 
-Pour lancer les contrôles du projet :
-
-```powershell
-npm run check
-```
-
-## 9. Pistes d’amélioration
-
-1. Remplacer les données provisoires et fournir les photos/captures optimisées avec leurs droits d’utilisation.
-2. Décider si le formulaire doit simplement ouvrir l’application e-mail ou envoyer les demandes à un service ; dans le second cas, ajouter l’endpoint et les mentions de confidentialité nécessaires.
-3. Remplacer les liens sociaux fictifs et renseigner les vraies coordonnées complémentaires.
-4. Définir le domaine, actualiser les métadonnées et vérifier les liens de partage/social après publication.
-5. Exécuter Lighthouse et un contrôle de contraste WCAG sur l’environnement définitif ; ces résultats n’ont pas été mesurés dans ce workspace.
+Le rapport plus détaillé sur la structure et les étapes Netlify est également disponible dans `README.md`.
